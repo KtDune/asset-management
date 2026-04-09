@@ -1,0 +1,19 @@
+version: "2.2"
+
+services:
+  asset:
+    build: ./asset
+    ports:
+      - "8081:8080"
+    environment:
+      - SERVER_PORT=8080
+
+  user:
+    build: ./user
+    ports:
+      - "8080:8080"
+    environment:
+      - SERVER_PORT=8080
+      - ASSET_URL=http://asset:8080
+    depends_on:
+      - asset
