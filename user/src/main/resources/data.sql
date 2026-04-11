@@ -1,4 +1,4 @@
-INSERT INTO users (name, age, asset_id, balances, last_login)
+INSERT INTO users (name, age, asset_id, balances, created_date)
 VALUES 
 ('Alice', 2, 1, 45.50, '2026-03-24 09:15:00'),
 ('Bob', 4, 3, 78.20, '2026-03-23 14:30:00'),

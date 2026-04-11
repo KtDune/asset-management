@@ -20,30 +20,29 @@ public class User {
 	private String name;
 
 	@Column(nullable = false)
-	private int age; // Changed from polychrome
+	private int age;
 
 	@Column(nullable = false)
-	private int assetId;
+	private Long assetId;
 
 	@Column(nullable = false)
-	private double balances; // Changed from dennies
+	private double balances;
 
 	@Column(nullable = false)
-	private LocalDateTime lastLogin;
+	private LocalDateTime createdDate;
 
 	public User() {
 		super();
 	}
 
-	// All-args constructor
-	public User(Long id, String name, int age, int assetId, double balances, LocalDateTime lastLogin) {
+	public User(Long id, String name, int age, Long assetId, double balances, LocalDateTime createdDate) {
 		super();
 		this.id = id;
 		this.name = name;
 		this.age = age;
 		this.assetId = assetId;
 		this.balances = balances;
-		this.lastLogin = lastLogin;
+		this.createdDate = createdDate;
 	}
 
 	// Getters and Setters
@@ -71,11 +70,11 @@ public class User {
 		this.age = age;
 	}
 
-	public int getAssetId() {
+	public Long getAssetId() {
 		return assetId;
 	}
 
-	public void setAssetId(int assetId) {
+	public void setAssetId(Long assetId) {
 		this.assetId = assetId;
 	}
 
@@ -87,11 +86,11 @@ public class User {
 		this.balances = balances;
 	}
 
-	public LocalDateTime getLastLogin() {
-		return lastLogin;
+	public LocalDateTime getCreatedDate() {
+		return createdDate;
 	}
 
-	public void setLastLogin(LocalDateTime lastLogin) {
-		this.lastLogin = lastLogin;
+	public void setCreatedDate(LocalDateTime createdDate) {
+		this.createdDate = createdDate;
 	}
 }

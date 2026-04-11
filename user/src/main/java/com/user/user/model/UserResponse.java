@@ -10,7 +10,7 @@ import com.user.user.asset.Asset;
 	"name",
 	"age",
 	"balances",
-	"lastLogin",
+	"createdDate",
 	"asset"
 })
 public class UserResponse {
@@ -19,7 +19,7 @@ public class UserResponse {
 	private String name;
 	private int age;
 	private double balances;
-	private LocalDateTime lastLogin;
+	private LocalDateTime createdDate;
 	private Asset asset;
 
 	// No-args constructor
@@ -31,17 +31,17 @@ public class UserResponse {
 		this.name = user.getName();
 		this.age = user.getAge();
 		this.balances = user.getBalances();
-		this.lastLogin = user.getLastLogin();
+		this.createdDate = user.getCreatedDate();
 		this.asset = asset; // Initialized directly as requested
 	}
 
-	public UserResponse(Long id, String name, int age, double balances, LocalDateTime lastLogin,
+	public UserResponse(Long id, String name, int age, double balances, LocalDateTime createdDate,
 			Asset asset) {
 		this.id = id;
 		this.name = name;
 		this.age = age;
 		this.balances = balances;
-		this.lastLogin = lastLogin;
+		this.createdDate = createdDate;
 		this.asset = asset;
 	}
 	public Long getId() {
@@ -76,12 +76,12 @@ public class UserResponse {
 		this.balances = balances;
 	}
 
-	public LocalDateTime getLastLogin() {
-		return lastLogin;
+	public LocalDateTime getCreatedDate() {
+		return createdDate;
 	}
 
-	public void setLastLogin(LocalDateTime lastLogin) {
-		this.lastLogin = lastLogin;
+	public void setCreatedDate(LocalDateTime createdDate) {
+		this.createdDate = createdDate;
 	}
 
 	public Asset getAsset() {

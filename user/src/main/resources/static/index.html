@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Entity Manager</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8 font-sans">
+
+	<div class="max-w-6xl mx-auto space-y-6">
+		<div
+			class="flex justify-between items-center bg-white p-6 rounded-lg shadow-sm">
+			<h1 class="text-2xl font-bold text-gray-800">User Manager</h1>
+			<span
+				class="text-sm font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Endpoint:
+				/api/user</span>
+		</div>
+
+		<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+			<div class="bg-white p-6 rounded-lg shadow-sm space-y-4">
+				<h2 class="text-lg font-bold border-b pb-2">User Details</h2>
+				<form id="entityForm" class="flex flex-col gap-3">
+					<div>
+						<label class="block text-sm font-medium text-gray-700">ID
+							(for GET/PUT/DELETE)</label> <input type="number" id="field_id" name="id"
+							class="w-full border p-2 rounded focus:ring-2 focus:ring-indigo-500 outline-none">
+					</div>
+
+					<div id="userFields">
+						<label class="block text-sm font-medium text-gray-700">User
+							Name</label> <input type="text" name="name"
+							class="w-full border p-2 rounded mb-2"> <label
+							class="block text-sm font-medium text-gray-700">Age</label> <input
+							type="number" name="age" class="w-full border p-2 rounded mb-2">
+
+						<label class="block text-sm font-medium text-gray-700">Balance</label>
+						<input type="number" step="0.01" name="balances"
+							class="w-full border p-2 rounded mb-2" /> <label
+							class="block text-sm font-medium text-gray-700">Asset ID</label>
+						<input type="number" name="assetId"
+							class="w-full border p-2 rounded" /> <input type="hidden"
+							id="field_createdTime" name="createdDate" />
+					</div>
+
+					<div class="grid grid-cols-2 gap-2 pt-4">
+						<button type="button" onclick="execute('GET_ALL')"
+							class="bg-blue-500 text-white p-2 rounded hover:bg-blue-600 transition">GET
+							ALL</button>
+						<button type="button" onclick="execute('GET_BY_ID')"
+							class="bg-blue-500 text-white p-2 rounded hover:bg-blue-600 transition">GET
+							BY ID</button>
+						<button type="button" onclick="execute('POST')"
+							class="bg-green-600 text-white p-2 rounded hover:bg-green-700 transition">CREATE</button>
+						<button type="button" onclick="execute('PUT')"
+							class="bg-yellow-500 text-white p-2 rounded hover:bg-yellow-600 transition">UPDATE</button>
+						<button type="button" onclick="execute('DELETE')"
+							class="bg-red-500 text-white p-2 rounded hover:bg-red-600 transition">DELETE</button>
+						<button type="button" onclick="execute('DELETE_ALL')"
+							class="bg-black text-white p-2 rounded hover:bg-gray-800 transition">DELETE
+							ALL</button>
+					</div>
+				</form>
+			</div>
+
+			<div
+				class="lg:col-span-2 bg-gray-900 text-green-400 p-6 rounded-lg shadow-inner h-64 overflow-y-auto font-mono text-sm"
+				id="logPanel">
+				<div class="text-gray-500 italic border-b border-gray-700 mb-2 pb-1">//
+					System Logs initialized...</div>
+			</div>
+		</div>
+
+		<div class="bg-white rounded-lg shadow-sm overflow-hidden">
+			<div class="bg-gray-50 p-4 border-b">
+				<h2 class="font-bold text-gray-700">Retrieved User Data</h2>
+			</div>
+			<table class="w-full text-left border-collapse" id="dataTable">
+				<thead class="bg-gray-100 text-gray-600 uppercase text-xs">
+					<tr>
+						<th class="p-3">ID</th>
+						<th class="p-3">Name</th>
+						<th class="p-3">Age</th>
+						<th class="p-3">Balance</th>
+						<th class="p-3">Asset Type</th>
+						<th class="p-3">Asset Name</th>
+						<th class="p-3">Asset Price</th>
+					</tr>
+				</thead>
+				<tbody class="divide-y text-gray-700" id="tableBody">
+					<tr>
+						<td colspan="5" class="p-4 text-center text-gray-400">No data
+							loaded.</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<script>
+        // Context is now fixed to user
+        const baseUrl = '/api/user';
+
+        function log(code, message) {
+            const panel = document.getElementById('logPanel');
+            const entry = document.createElement('div');
+            entry.className = "mb-1";
+            entry.innerHTML = `<span class="text-blue-400">[${new Date().toLocaleTimeString()}]</span> <span class="text-white font-bold">${code}:</span> ${message}`;
+            panel.appendChild(entry);
+            panel.scrollTop = panel.scrollHeight;
+        }
+
+        async function execute(action) {
+            const id = document.getElementById('field_id').value;
+            const formData = new FormData(document.getElementById('entityForm'));
+            
+            const numericFields = ['age', 'balances', 'assetId', 'id'];
+            
+            const formFields = Object.fromEntries(
+                Array.from(formData.entries()).map(([key, value]) => {
+                    if (numericFields.includes(key) && value !== "") {
+                        return [key, Number(value)];
+                    }
+                    return [key, value];
+                })
+            );
+            
+            formFields.createdDate = new Date().toISOString().split('.')[0];
+
+            let url = baseUrl;
+            let config = {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' }
+            };
+
+            // Request Logic
+            if (action === 'GET_ALL') {
+                const etag = sessionStorage.getItem(`etag:${url}`);
+                if (etag) config.headers['If-None-Match'] = etag;
+            } 
+            else if (action === 'GET_BY_ID') {
+                if(!id) return alert("Enter an ID");
+                url = `${baseUrl}/${id}`;
+                const etag = sessionStorage.getItem(`etag:${url}`);
+                if (etag) config.headers['If-None-Match'] = etag;
+            } 
+            else if (action === 'POST') {
+                config.method = 'POST';
+                formFields.id = null
+                config.body = JSON.stringify(formFields);
+            } 
+            else if (action === 'PUT') {
+                if(!id) return alert("Enter an ID");
+                url = `${baseUrl}/${id}`;
+                config.method = 'PUT';
+                config.body = JSON.stringify(formFields);
+            } 
+            else if (action === 'DELETE') {
+                if(!id) return alert("Enter an ID");
+                url = `${baseUrl}/${id}`;
+                config.method = 'DELETE';
+            } 
+            else if (action === 'DELETE_ALL') {
+                config.method = 'DELETE';
+            }
+
+            try {
+                const response = await fetch(url, config);
+                
+                if (response.status === 304) {
+                    log("304", `Not Modified. Loading from cache.`);
+                    const cachedRaw = sessionStorage.getItem(`cache:${url}`);
+                    if (cachedRaw) updateTable(JSON.parse(cachedRaw));
+                    return; 
+                }
+
+                if (response.ok) {
+                    if (config.method === 'DELETE') {
+                        log(response.status, `Success - Deleted`);
+                        updateTable(null);
+                        return;
+                    }
+
+                    const result = await response.json();
+                    log(response.status, `Success - ${action}`);
+                    
+                    const newEtag = response.headers.get('ETag');
+                    if (newEtag && config.method === 'GET') {
+                        sessionStorage.setItem(`etag:${url}`, newEtag);
+                        sessionStorage.setItem(`cache:${url}`, JSON.stringify(result));
+                    }
+                    
+                    updateTable(result);
+                } else {
+                    log(response.status, `Error performing ${action}`);
+                }
+            } catch (err) {
+                log("FETCH_ERROR", err.message);
+            }
+        }
+
+        function updateTable(data) {
+            const body = document.getElementById('tableBody');
+            
+            if (!data || (Array.isArray(data) && data.length === 0)) {
+                body.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-gray-400">No data available.</td></tr>';
+                return;
+            }
+
+            const items = Array.isArray(data) ? data : [data];
+            
+            body.innerHTML = items.map(item => `
+                <tr class="hover:bg-gray-50 border-b">
+                    <td class="p-3 font-mono text-xs">${item.id}</td>
+                    <td class="p-3">${item.name || 'N/A'}</td>
+                    <td class="p-3">${item.age || '-'}</td>
+                    <td class="p-3">$${item.balances || '0.00'}</td>
+                    <td class="p-3">${item.asset.types || 'None'}</td>
+                    <td class="p-3">${item.asset.name || 'None'}</td>
+                    <td class="p-3">${item.asset.price || 'None'}</td>
+                </tr>`).join('');
+        }
+    </script>
+</body>
+</html>

@@ -3,8 +3,10 @@ package com.asset.asset.controller;
 import java.net.URI;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,60 +31,68 @@ public class AssetController {
 		this.repo = repo;
 	}
 
+	@Async
 	@GetMapping
-	public List<Asset> getAllAssets() {
-		return repo.findAll();
+	public CompletableFuture<List<Asset>> getAllAssets() {
+		return CompletableFuture.completedFuture(repo.findAll());
 	}
 
+	@Async
 	@GetMapping("/{id}")
-	public ResponseEntity<Asset> getAssetById(@PathVariable Long id, WebRequest request) {
-		// Fetch the resource first to get its version
+	public CompletableFuture<ResponseEntity<Asset>> getAssetById(@PathVariable Long id, WebRequest request) {
 		Optional<Asset> asset = repo.findById(id);
 		if (asset.isEmpty()) {
-			return ResponseEntity.notFound().build();
+			return CompletableFuture.completedFuture(ResponseEntity.notFound().build());
 		}
 
-		return ResponseEntity.ok().body(asset.get());
+		Asset a = asset.get();
+		return CompletableFuture.completedFuture(ResponseEntity.ok().body(a));
 	}
 
+	@Async
 	@PostMapping
-	public ResponseEntity<Asset> createAsset(@RequestBody Asset asset) {
+	public CompletableFuture<ResponseEntity<Asset>> createAsset(@RequestBody Asset asset) {
 		Asset savedAsset = repo.save(asset);
 
-		URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(savedAsset.getId())
+		URI location = ServletUriComponentsBuilder
+				.fromCurrentRequest()
+				.path("/{id}")
+				.buildAndExpand(savedAsset.getId())
 				.toUri();
 
-		return ResponseEntity.created(location).body(savedAsset);
+		return CompletableFuture.completedFuture(ResponseEntity.created(location).body(savedAsset));
 	}
 
+	@Async
 	@PutMapping("/{id}")
-	public ResponseEntity<Asset> updateAsset(@PathVariable Long id, @RequestBody Asset asset) {
-
+	public CompletableFuture<ResponseEntity<Asset>> updateAsset(@PathVariable Long id, @RequestBody Asset asset) {
 		if (!id.equals(asset.getId())) {
-			return ResponseEntity.badRequest().build();
+			return CompletableFuture.completedFuture(ResponseEntity.badRequest().build());
 		}
 
 		if (!repo.existsById(id)) {
-			return ResponseEntity.notFound().build();
+			return CompletableFuture.completedFuture(ResponseEntity.notFound().build());
 		}
 
 		Asset updatedAsset = repo.save(asset);
-		return ResponseEntity.ok(updatedAsset);
+		return CompletableFuture.completedFuture(ResponseEntity.ok(updatedAsset));
 	}
 
+	@Async
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> deleteAsset(@PathVariable Long id) {
+	public CompletableFuture<ResponseEntity<Void>> deleteAsset(@PathVariable Long id) {
 		if (!repo.existsById(id)) {
-			return ResponseEntity.notFound().build();
+			return CompletableFuture.completedFuture(ResponseEntity.notFound().build());
 		}
 
 		repo.deleteById(id);
-		return ResponseEntity.noContent().build();
+		return CompletableFuture.completedFuture(ResponseEntity.noContent().build());
 	}
 
+	@Async
 	@DeleteMapping
-	public ResponseEntity<Void> deleteAllAssets() {
+	public CompletableFuture<ResponseEntity<Void>> deleteAllAssets() {
 		repo.deleteAll();
-		return ResponseEntity.noContent().build();
+		return CompletableFuture.completedFuture(ResponseEntity.noContent().build());
 	}
 }
